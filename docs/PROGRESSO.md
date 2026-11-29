@@ -399,6 +399,41 @@ Foi mostrado o sistema de comunicação temporário, tração, direção e alime
 - Alinhar o carro para se manter reto em altas velocidades
 - Soldar as ligações ruins para não haver desconexões no carro durante o uso.
 - Procurar possíveis melhorias para a velocidade do carro
+
+# Semana 9 — 26/11/2026 a 02/12/2026
+
+## Planejado
+- Passar a câmera para o carro pronto
+- Testar o carro completo
+- Configurar o ESP para reconhecer o volante
+- Alinhar o carro para se manter reto em altas velocidades
+- Soldar as ligações ruins para não haver desconexões no carro durante o uso.
+- Procurar possíveis melhorias para a velocidade do carro
+
+## Concluído
+
+- ...
+
+## Não concluído
+
+- ...
+
+## Problemas ou impedimentos
+
+- ...
+
+## Decisões técnicas da semana
+
+- ...
+
+## Testes realizados
+
+| Teste | Resultado |
+|---|---|
+| ... | ... |
+
+## Próximas ações
+
 ```markdown
 Copiar o bloco abaixo sempre que uma nova semana for iniciada.
 
