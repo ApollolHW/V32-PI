@@ -1,8 +1,7 @@
 #include <WiFi.h>
+#include <WebServer.h>
 #include <PubSubClient.h>   // biblioteca "PubSubClient" (Nick O'Leary)
 #include <ArduinoJson.h>    // biblioteca "ArduinoJson" (versão 7)
-#include <WebServer.h>
-#include <WebSocketsServer.h>
 
 // ================== CONFIGURE AQUI ==================
 const char* WIFI_SSID  = "LITEC";
@@ -12,6 +11,9 @@ const char* WIFI_SENHA = "liteclitec";
 const char* BROKER_IP    = "192.168.168.101";
 const int   BROKER_PORTA = 1883;
 const char* TOPICO       = "dados_volante";
+
+// IP da ESP-CAM na rede LITEC (reserve este IP para ela no roteador)
+const char* CAM_IP = "192.168.168.150";
 
 const int CAR_ID = 1;      // só obedece mensagens com este car_id
 const int MARCHA_FIXA = 2; // 1 = baixa, 2 = média, 3 = alta (o volante não manda marcha)
@@ -23,7 +25,7 @@ const int IN2 = 26;
 const int ENA = 27;
 
 const int IN3 = 32;
-const int IN4 = 12;
+const int IN4 = 12;   // GPIO 12 é pino de boot: se o carro falhar ao ligar, troque (ex.: 13)
 const int ENB = 33;
 
 // ---------- PWM ----------
@@ -39,7 +41,7 @@ const int CANAL_B          = 2;
 const int  PWM_DIRECAO_MIN = 120;    // força mínima para a direção sair do lugar
 const int  PWM_DIRECAO     = 200;    // força máxima da direção
 const bool INVERTER_DIRECAO = false; // troque para true se virar para o lado errado
-const unsigned long TEMPO_MAX_DIRECAO = 5000; // corta a direção após 5 s segurando (altere para 0 para desativa)
+const unsigned long TEMPO_MAX_DIRECAO = 5000; // corta a direção após 5 s segurando (0 = desativa)
 int ladoAtual = 0;
 unsigned long inicioLado = 0;
 
@@ -54,142 +56,25 @@ const unsigned long TEMPO_FAILSAFE = 1000; // para o carro se ficar 1 s sem mens
 WiFiClient rede;
 PubSubClient mqtt(rede);
 WebServer servidor(80);
-WebSocketsServer ws(81);
 
-const char PAGINA[] PROGMEM = R"rawliteral(
-<!DOCTYPE html><html><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Carro</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#111;color:#fff;font-family:sans-serif;overflow:hidden;
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-
-/* Tela deitada: com o celular em pé, o app gira sozinho 90 graus */
-#app{position:fixed;top:0;left:0;width:100vw;height:100vh;width:100dvw;height:100dvh;
-  display:flex;align-items:center;justify-content:space-between;padding:3vmin}
-@media (orientation:portrait){
-  #app{top:0;left:100vw;left:100dvw;width:100vh;height:100vw;width:100dvh;height:100dvw;
-    transform-origin:top left;transform:rotate(90deg)}
+// ---------- Página: só a imagem da câmera ----------
+void paginaCamera() {
+  String html =
+    "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+    "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+    "<title>Camera</title><style>"
+    "html,body{margin:0;height:100%;background:#000}"
+    "img{width:100%;height:100%;object-fit:contain}"
+    "</style></head><body><img id='cam' alt=''>"
+    "<script>"
+    "const url='http://" + String(CAM_IP) + ":81/stream';"
+    "const cam=document.getElementById('cam');"
+    "function carregar(){cam.src=url+'?t='+Date.now();}"
+    "cam.onerror=()=>setTimeout(carregar,2000);"
+    "carregar();"
+    "</script></body></html>";
+  servidor.send(200, "text/html; charset=utf-8", html);
 }
-
-/* Vídeo da câmera ocupa o fundo; os controles ficam por cima */
-#cam{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;
-  z-index:0;display:none;background:#000;pointer-events:none}
-#app > *:not(#cam){position:relative;z-index:1}
-
-.zona{display:flex;gap:3vmin;align-items:center;justify-content:center}
-#zonaEsq{flex-direction:row}      /* ← → lado a lado, polegar esquerdo */
-#zonaDir{flex-direction:column}   /* ↑ ↓ empilhados, polegar direito */
-
-.seta{width:30vmin;height:30vmin;font-size:11vmin;border:0;border-radius:5vmin;
-  background:rgba(40,40,40,.6);color:#fff;touch-action:none;padding:0}
-.seta.ativo{background:rgba(238,51,51,.85)}
-
-#centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2.5vmin;padding:2vmin 3vmin;margin:0 3vmin;min-width:0;
-  background:rgba(0,0,0,.45);border-radius:3vmin;text-shadow:0 1px 3px #000}
-#status{font-size:3.8vmin}
-#camst{font-size:3.2vmin;color:#ccc}
-#gnome{font-size:6vmin;font-weight:bold}
-#marcha{width:100%;height:9vmin;accent-color:#e33}
-#rotulos{width:100%;display:flex;justify-content:space-between;font-size:3.5vmin;color:#ccc}
-.btn{font-size:4.5vmin;padding:2vmin 5vmin;border:0;border-radius:2vmin;background:#2a7;color:#fff}
-</style></head><body>
-<div id="app">
-  <img id="cam" alt="">
-
-  <div class="zona" id="zonaEsq">
-    <button class="seta" id="esq">&#9664;</button>
-    <button class="seta" id="dir">&#9654;</button>
-  </div>
-
-  <div id="centro">
-    <div id="status">Conectando...</div>
-    <div id="camst">Câmera: procurando...</div>
-    <div>Marcha: <span id="gnome">MÉDIA</span></div>
-    <input type="range" id="marcha" min="1" max="3" step="1" value="2">
-    <div id="rotulos"><span>BAIXA</span><span>MÉDIA</span><span>ALTA</span></div>
-    <button class="btn" id="led" onclick="enviarLed()">LED</button>
-    <button class="btn" style="background:#444" onclick="telaCheia()">Tela cheia</button>
-  </div>
-
-  <div class="zona" id="zonaDir">
-    <button class="seta" id="cima">&#9650;</button>
-    <button class="seta" id="baixo">&#9660;</button>
-  </div>
-</div>
-
-<script>
-let ws;
-const st    = document.getElementById('status');
-const slider = document.getElementById('marcha');
-const gnome = document.getElementById('gnome');
-const NOMES = ['BAIXA', 'MÉDIA', 'ALTA'];
-const VEL  = 100;   // frente/ré
-const GIRO = 70;    // intensidade da curva (a direção só usa o sinal: esquerda, centro ou direita)
-const premido = { cima:false, baixo:false, esq:false, dir:false };
-
-// ---------- Câmera ----------
-const CAM_URL = 'http://192.168.4.50:81/stream';
-const cam   = document.getElementById('cam');
-const camSt = document.getElementById('camst');
-
-function carregarCam() { cam.src = CAM_URL + '?t=' + Date.now(); }
-cam.onload  = () => { cam.style.display = 'block'; camSt.textContent = 'Câmera: ao vivo'; };
-cam.onerror = () => {
-  cam.style.display = 'none';
-  camSt.textContent = 'Câmera: sem sinal';
-  setTimeout(carregarCam, 2000);   // tenta de novo sozinho
-};
-carregarCam();
-
-// ---------- Controle ----------
-function conectar() {
-  ws = new WebSocket('ws://' + location.hostname + ':81/');
-  ws.onopen  = () => st.textContent = 'Conectado';
-  ws.onclose = () => { st.textContent = 'Reconectando...'; setTimeout(conectar, 1000); };
-}
-conectar();
-
-slider.addEventListener('input', () => { gnome.textContent = NOMES[slider.value - 1]; });
-
-// cada botão tem o seu próprio estado, então dá pra apertar vários ao mesmo tempo
-for (const id in premido) {
-  const b = document.getElementById(id);
-  const ligar = (v) => (e) => { e.preventDefault(); premido[id] = v; b.classList.toggle('ativo', v); };
-  b.addEventListener('pointerdown', ligar(true));
-  b.addEventListener('pointerup', ligar(false));
-  b.addEventListener('pointercancel', ligar(false));
-  b.addEventListener('pointerleave', ligar(false));
-  b.addEventListener('contextmenu', e => e.preventDefault());
-}
-
-// segurança: se a página perder o foco, solta todos os botões
-function soltarTudo() {
-  for (const id in premido) { premido[id] = false; document.getElementById(id).classList.remove('ativo'); }
-}
-window.addEventListener('blur', soltarTudo);
-document.addEventListener('visibilitychange', () => { if (document.hidden) soltarTudo(); });
-
-// manda direção + marcha 10x por segundo
-setInterval(() => {
-  if (!ws || ws.readyState !== 1) return;
-  const y = (premido.cima ? VEL : 0) - (premido.baixo ? VEL : 0);
-  const x = (premido.dir ? GIRO : 0) - (premido.esq ? GIRO : 0);
-  ws.send('M,' + x + ',' + y + ',' + slider.value);
-}, 100);
-
-function enviarLed() { if (ws && ws.readyState === 1) ws.send('L'); }
-
-// no Android, tela cheia permite travar a rotação em modo deitado
-async function telaCheia() {
-  try { await document.documentElement.requestFullscreen(); } catch (e) {}
-  try { await screen.orientation.lock('landscape'); } catch (e) {}
-}
-</script></body></html>
-)rawliteral";
 
 // ---------- PWM compatível com ESP32 core 2.x e 3.x ----------
 void pwmIniciar(int pino, int canal, int freq) {
@@ -276,25 +161,19 @@ void aoReceberMQTT(char* topico, byte* payload, unsigned int tamanho) {
   tracao(y);
 }
 
-// ---------- Conexões ----------
+// ---------- Conexões (sem travar o loop) ----------
+unsigned long ultimaTentativaWiFi = 0;
 void conectarWiFi() {
   if (WiFi.status() == WL_CONNECTED) return;
-  Serial.print("Conectando ao Wi-Fi");
+  if (millis() - ultimaTentativaWiFi < 5000) return;   // tenta de novo a cada 5 s
+  ultimaTentativaWiFi = millis();
+  Serial.println("Conectando ao Wi-Fi...");
   WiFi.begin(WIFI_SSID, WIFI_SENHA);
-  unsigned long t0 = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {
-    delay(300);
-    Serial.print(".");
-  }
-  if (WiFi.status() == WL_CONNECTED) {
-    Serial.print(" ok, IP: "); Serial.println(WiFi.localIP());
-  } else {
-    Serial.println(" falhou");
-  }
 }
 
 unsigned long ultimaTentativaMQTT = 0;
 void conectarMQTT() {
+  if (WiFi.status() != WL_CONNECTED) return;
   if (mqtt.connected() || millis() - ultimaTentativaMQTT < 2000) return;
   ultimaTentativaMQTT = millis();
 
@@ -308,20 +187,6 @@ void conectarMQTT() {
   }
 }
 
-void eventoWS(uint8_t num, WStype_t tipo, uint8_t* payload, size_t tamanho) {
-  switch (tipo) {
-    case WStype_DISCONNECTED:
-      parar();
-      break;
-
-
-      break;
-    }
-
-  }
-
-
-
 void setup() {
   Serial.begin(115200);
 
@@ -331,29 +196,35 @@ void setup() {
   pwmIniciar(ENB, CANAL_B, PWM_FREQ_DIRECAO);
   parar();
 
-  WiFi.softAP(WIFI_SSID, WIFI_SENHA);
-  Serial.print("Rede: "); Serial.println(WIFI_SSID);
-  Serial.print("Acesse: http://"); Serial.println(WiFi.softAPIP());   // normalmente 192.168.4.1
+  WiFi.mode(WIFI_STA);          // só cliente: o carro não cria rede
+  WiFi.setSleep(false);         // menos atraso nos comandos
+  WiFi.begin(WIFI_SSID, WIFI_SENHA);
 
-  servidor.on("/", []() { servidor.send_P(200, "text/html; charset=utf-8", PAGINA); });
+  // espera inicial (o carro está parado, então pode esperar aqui)
+  unsigned long t0 = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {
+    delay(300);
+    Serial.print(".");
+  }
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print(" ok. Abra no celular: http://");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println(" falhou (vai tentar de novo no loop)");
+  }
+
+  servidor.on("/", paginaCamera);
   servidor.begin();
-
-  ws.begin();
-  ws.onEvent(eventoWS);
-
-  WiFi.mode(WIFI_STA);
-  conectarWiFi();
 
   mqtt.setServer(BROKER_IP, BROKER_PORTA);
   mqtt.setCallback(aoReceberMQTT);
 }
 
 void loop() {
-  servidor.handleClient();
-  ws.loop();
   conectarWiFi();
   conectarMQTT();
   mqtt.loop();
+  servidor.handleClient();
 
   // segurança: sem mensagens (ou sem conexão), o carro para sozinho
   if (millis() - ultimoComando > TEMPO_FAILSAFE) {
