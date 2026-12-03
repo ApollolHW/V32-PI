@@ -1,7 +1,8 @@
 
-Link do nosso planejamento:
+Link do cronograma até a primeira avaliação:
 [`PLANEJAMENTO`](https://drive.google.com/file/d/15BtMBWF7vAIDOCuJR9LVeYASLSW_6Q8U/view?usp=sharing](https://drive.google.com/file/d/15BtMBWF7vAIDOCuJR9LVeYASLSW_6Q8U/view?usp=sharing))
-
+Link do cronograma até a avaliação final:
+[`PLANJEMENTO`](https://drive.google.com/file/d/1Y0SxABScqrYjX4L84Ook43v5jk25iF-7/view?usp=sharing)
 
 | CRONOGRAMA DE DESENVOLVIMENTO — PROJETO INTEGRADOR                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
