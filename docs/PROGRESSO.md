@@ -407,9 +407,53 @@ Foi mostrado o sistema de comunicação temporário, tração, direção e alime
 - Testar o carro completo
 - Configurar o ESP para reconhecer o volante
 - Alinhar o carro para se manter reto em altas velocidades
-- Soldar as ligações ruins para não haver desconexões no carro durante o uso.
-- Procurar possíveis melhorias para a velocidade do carro
+- Soldar as ligações ruins para não haver desconexões no carro durante o uso
 
+## Concluído
+- Passar a câmera para o carro pronto
+- Testar o carro completo
+- Configurar o ESP para reconhecer o volante
+- Soldar as ligações ruins para não haver desconexões no carro durante o uso
+
+- ...
+
+## Não concluído
+- Alinhar o carro para se manter reto em altas velocidades
+- ...
+
+## Problemas ou impedimentos
+- Carro aparenta está tendo uma demora nas respostas
+- Carro derrapando muito
+- ...
+
+## Decisões técnicas da semana
+- 
+- ...
+
+## Testes realizados
+
+| Teste | Resultado |
+|Testar o carro com todos os componentes | SUCESSO|
+|Configurar o ESP para reconhecer o volante| SUCESSO |
+|Passar a câmera para o carro  | SUCESSO |
+## Próximas ações
+- Aprimorar o carro para a corrida
+- Melhorar as respostas do carro ao Volante
+- Evitar o derrapamento do carro
+- Medir velocidade, autonomia, peso, e dimensões
+- identificar problemas
+- Treino do piloto
+
+
+# Semana 10 — 03/12/2026 a 10/12/2026
+
+## Planejado
+- Aprimorar o carro para a corrida
+- Melhorar as respostas do carro ao Volante
+- Evitar o derrapamento do carro
+- Medir velocidade, autonomia, peso, e dimensões
+- identificar problemas
+- Treino do piloto
 ## Concluído
 
 - ...
@@ -436,17 +480,14 @@ Foi mostrado o sistema de comunicação temporário, tração, direção e alime
 
 ```markdown
 Copiar o bloco abaixo sempre que uma nova semana for iniciada.
-
-# Semana 9 — 26/11/2026 a 02/12/2026
+# Semana 11 — 11/12/2026 a 17/12/2026
 
 ## Planejado
-- Passar a câmera para o carro pronto
-- Testar o carro completo
-- Configurar o ESP para reconhecer o volante
-- Alinhar o carro para se manter reto em altas velocidades
-- Soldar as ligações ruins para não haver desconexões no carro durante o uso.
-- Procurar possíveis melhorias para a velocidade do carro
-
+- Aprimorar o carro para a corrida
+- Melhorar as respostas do carro ao Volante
+- Evitar o derrapamento do carro
+- Medir velocidade, autonomia, peso, e dimensões
+- identificar problemas
 ## Concluído
 
 - ...
@@ -470,4 +511,3 @@ Copiar o bloco abaixo sempre que uma nova semana for iniciada.
 | ... | ... |
 
 ## Próximas ações
-
