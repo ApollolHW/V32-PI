@@ -17,7 +17,7 @@ const int MARCHA_FIXA = 2; // 1 = baixa, 2 = média, 3 = alta (o volante não ma
 // Alcance do volante: até onde o volante precisa girar para o carro virar TUDO.
 // 1.0 = volante girado até o fim | 0.5 = metade do giro já vira tudo | 0.3 = só 30%
 // Quanto MENOR o número, MENOS o volante precisa girar.
-const float VOLANTE_ALCANCE = 0.5;
+const float VOLANTE_ALCANCE = 0.05;
 // ====================================================
 
 // ---------- Pinos do L298N ----------
@@ -39,11 +39,11 @@ const int CANAL_A          = 0;
 const int CANAL_B          = 2;
 
 // ---------- Direção ----------
-const int  ZONA_MORTA_DIRECAO = 3;   // volante parado no meio não mexe a direção (escala -100..100)
+const int  ZONA_MORTA_DIRECAO = 1.5;   // volante parado no meio não mexe a direção (escala -100..100)
 const int  PWM_DIRECAO_MIN = 120;    // força mínima para a direção sair do lugar
 const int  PWM_DIRECAO     = 200;    // força máxima da direção
 const bool INVERTER_DIRECAO = false; // troque para true se virar para o lado errado
-const unsigned long TEMPO_MAX_DIRECAO = 5000; // corta a direção após 5 s segurando (0 = desativa)
+const unsigned long TEMPO_MAX_DIRECAO = 0; // corta a direção após 5 s segurando (0 = desativa)
 int ladoAtual = 0;
 unsigned long inicioLado = 0;
 
