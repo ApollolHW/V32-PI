@@ -17,8 +17,9 @@ const int EQUIPE_ID = 12;
 // ---------- IP FIXO DA CAMERA ----------
 // Este é o IP que você coloca no dashboard. Confirme com os organizadores
 // que ele não está em uso por outra equipe (e que fica fora da faixa do DHCP).
-IPAddress IP_FIXO(192, 168, 168, 150);
-IPAddress GATEWAY(192, 168, 168, 1);     // roteador (se estiver errado, a rede local ainda funciona)
+// Precisa estar na mesma rede do BROKER_IP.
+IPAddress IP_FIXO(192, 168, 0, 150);
+IPAddress GATEWAY(192, 168, 0, 1);       // roteador (se estiver errado, a rede local ainda funciona)
 IPAddress MASCARA(255, 255, 255, 0);
 // ====================================================
 
@@ -54,7 +55,7 @@ static const char* STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=" P
 static const char* STREAM_BOUNDARY     = "\r\n--" PART_BOUNDARY "\r\n";
 static const char* STREAM_PART         = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
 
-// ---------- Stream MJPEG: http://192.168.168.150:81/stream ----------
+// ---------- Stream MJPEG: http://192.168.0.150:81/stream ----------
 static esp_err_t streamHandler(httpd_req_t* req) {
   esp_err_t res = httpd_resp_set_type(req, STREAM_CONTENT_TYPE);
   if (res != ESP_OK) return res;
@@ -80,7 +81,7 @@ static esp_err_t streamHandler(httpd_req_t* req) {
   return res;
 }
 
-// ---------- Página de teste: http://192.168.168.150/ ----------
+// ---------- Página de teste: http://192.168.0.150/ ----------
 static esp_err_t paginaHandler(httpd_req_t* req) {
   String html =
     "<!DOCTYPE html><html><head><meta charset='utf-8'>"
@@ -112,7 +113,6 @@ void iniciarServidores() {
   }
 }
 
-// ---------- Camera (OV3660, JPEG, XCLK 20 MHz) ----------
 // ---------- Camera (OV3660, JPEG, XCLK 20 MHz) ----------
 bool tentarCamera(int modo) {
   camera_config_t c = {};   // zera todos os campos (evita lixo de memória)
@@ -159,6 +159,11 @@ bool tentarCamera(int modo) {
     esp_camera_deinit();
     return false;
   }
+
+  // Corrige a orientação: inverte na vertical, sem espelhar
+  sensor_t* s = esp_camera_sensor_get();
+  s->set_vflip(s, 1);
+  s->set_hmirror(s, 0);
   return true;
 }
 
@@ -166,8 +171,8 @@ bool iniciarCamera() {
   Serial.println(psramFound() ? "PSRAM encontrada" : "PSRAM NAO encontrada");
 
   if (psramFound()) {
-    if (tentarCamera(0)) { Serial.println("Camera: VGA, 2 buffers (PSRAM)"); return true; }
-    if (tentarCamera(1)) { Serial.println("Camera: VGA, 1 buffer (PSRAM)");  return true; }
+    if (tentarCamera(0)) { Serial.println("Camera: QVGA, 2 buffers (PSRAM)"); return true; }
+    if (tentarCamera(1)) { Serial.println("Camera: QVGA, 1 buffer (PSRAM)");  return true; }
   }
   if (tentarCamera(2)) { Serial.println("Camera: QVGA reduzido (sem PSRAM)"); return true; }
   return false;
@@ -203,7 +208,8 @@ void conectarMQTT() {
   ultimaTentativaMQTT = millis();
 
   Serial.print("Conectando ao broker... ");
-  if (mqtt.connect(ID_EQUIPE.c_str())) {
+  String idCliente = ID_EQUIPE + "_camera";   // ID único no broker
+  if (mqtt.connect(idCliente.c_str())) {
     Serial.println("ok");
     String url = "http://" + WiFi.localIP().toString() + ":81/stream";
     mqtt.publish(ID_EQUIPE.c_str(), url.c_str(), true);   // tópico "12", retido
