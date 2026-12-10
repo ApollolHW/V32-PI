@@ -3,11 +3,11 @@
 #include <ArduinoJson.h>    // biblioteca "ArduinoJson" (versão 7)
 
 // ================== CONFIGURE AQUI ==================
-const char* WIFI_SSID  = "LITEC";
-const char* WIFI_SENHA = "liteclitec";
+const char* WIFI_SSID  = "projetoIntegrador";
+const char* WIFI_SENHA = "integrador";
 
 // IP do computador que roda o broker MQTT
-const char* BROKER_IP    = "192.168.168.101";
+const char* BROKER_IP    = "192.168.0.101";
 const int   BROKER_PORTA = 1883;
 const char* TOPICO       = "dados_volante";
 
