@@ -17,7 +17,7 @@ const int MARCHA_FIXA = 2; // 1 = baixa, 2 = média, 3 = alta (o volante não ma
 // Alcance do volante: até onde o volante precisa girar para o carro virar TUDO.
 // 1.0 = volante girado até o fim | 0.5 = metade do giro já vira tudo | 0.3 = só 30%
 // Quanto MENOR o número, MENOS o volante precisa girar.
-const float VOLANTE_ALCANCE = 0.05;
+const float VOLANTE_ALCANCE = 0.1;
 // ====================================================
 
 // ---------- Pinos do L298N ----------
