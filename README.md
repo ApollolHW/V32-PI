@@ -51,8 +51,6 @@ Volante da organização
       ESP32
         |
         +--> controle dos motores
-        +--> sensores
-        +--> atuadores
         |
         +--> MQTT --> telemetria
 
