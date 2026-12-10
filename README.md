@@ -23,20 +23,19 @@
 ---
 
 ## 1. Objetivo do projeto
-O objetivo é construir um carro RC de 4 rodas, com chassi de acrílico e 2 motores DC (3 a 6 V, redução 1:48, eixo duplo), para disputar uma corrida. Além disso, o projeto também prevê uma câmera (ESP32-CAM) que transmite imagem ao vivo, para que o piloto conduza o carro olhando a imagem
+O objetivo é construir um carro RC de 4 rodas, com chassi de plastico e 2 motores DC (3 a 6 V, redução 1:48, eixo duplo), para disputar uma corrida. Além disso, o projeto também prevê uma câmera (ESP32-CAM) que transmite imagem ao vivo, para que o piloto conduza o carro remotamente.
 
 ---
 
 ## 2. Conceito da solução
 
-- **arquitetura de tração:** diferencial com dois motores;
-- **direção:** Caixa de direção usando servo motor e haste de aluminio;
-- **controlador principal:** Esp32;
+- **arquitetura de tração:** diferencial com dois motores, tração traseira e direção na dianteira;
+- **direção:** Caixa de direção usando motor dc e haste de direção;
+- **controlador principal:** Esp32Wroom-32;
 - **driver de motores:** módulo ponte HL298N;
 - **câmera embarcada:** ESPCAM ;
 - **estratégia de alimentação:** Baterias lítio 3,6v;
-- **sensores adicionais, se houver:** ____________________;
-- **recursos de automação, se houver:** ____________________.
+
 
 ## 3. Arquitetura geral
 
@@ -64,8 +63,8 @@ Celular embarcado --> transmissão de vídeo
 
 - **Mecânica:** Busca diminuir o peso o máximo possível e aumentar a potência ao mâximo, levando a decisões tecnicas como caixa de direção com servo e etc.
 - **Eletrônica:** Faz as ligações que permite o funcionamento do carro, tem o foco em confiabilidade, com paramêtros estáveis e solda
-- **Software:** Define a velocidade dos motores e envia os comandos e vídeo entre piloto e carro, a comunicação será por uma página html que o ESP32 gera na rede.
-- **Comunicação:** Feita em HTTPS, usando dados móveis do celular conectado, sujeito à mudanças
+- **Software:** **Subsistema usado para testes** Define a velocidade dos motores e envia os comandos e vídeo entre piloto e carro, a comunicação será por uma página html que o ESP32 gera na rede.
+- **Comunicação:** Feita em MQTT, usando rede da organização para comunicar com computador, volante e pedais.
 - **Alimentação:** Pilhas em série, para aumentar a velocidade nos motores
 
 ---
@@ -77,21 +76,21 @@ Celular embarcado --> transmissão de vídeo
 - [x] Definição da arquitetura geral
 - [x] Projeto mecânico inicial
 - [x] Diagrama elétrico inicial
-- [ ] Comunicação com o sistema da organização
+- [x] Comunicação com o sistema da organização
 - [x] Controle dos motores em bancada
 - [x] Integração mecânica
 - [x] Integração eletroeletrônica
 - [x] Teste do veículo em movimento
-- [ ] Integração da câmera
+- [x] Integração da câmera
 
 
 ### Em desenvolvimento
 
-Documentação e preparação para primeira avaliação
+Documentação e preparação para segunda avaliação
 
 ### Pendências principais
 
-É necessário um alinhamento das expectativas entre a equipe e os coordenadores do projeto
+Estabilizar as fiações e a comunicação
 
 ---
 
@@ -107,7 +106,7 @@ O planejamento semanal da equipe está disponível em:
 
 ### Documentos disponíveis
 
-- Arquitetura geral: ____________________
+
 - Projeto mecânico: [MECÂNICA.md](docs/MECÂNICA.md)
 - Diagrama elétrico: [ELETRÔNICA.md](docs/ELETRÔNICA.md)
 - Documentação do software: [SOFTWARE.md](docs/SOFTWARE.md)
@@ -135,4 +134,3 @@ O planejamento semanal da equipe está disponível em:
 
 ## 8. Observações
 
-Comunicação precisa de retrabalho
