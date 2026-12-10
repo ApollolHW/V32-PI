@@ -4,11 +4,11 @@
 #include "esp_http_server.h"
 
 // ================== CONFIGURE AQUI ==================
-const char* WIFI_SSID  = "LITEC";
-const char* WIFI_SENHA = "liteclitec";
+const char* WIFI_SSID  = "projetoIntegrador";
+const char* WIFI_SENHA = "integrador";
 
 // Computador que roda o broker MQTT e o Node-RED (dashboard)
-const char* BROKER_IP    = "192.168.168.101";
+const char* BROKER_IP    = "192.168.0.101";
 const int   BROKER_PORTA = 1883;
 
 // ID da nossa equipe
