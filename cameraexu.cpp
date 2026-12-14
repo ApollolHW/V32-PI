@@ -15,12 +15,19 @@ const int   BROKER_PORTA = 1883;
 const int EQUIPE_ID = 12;
 
 // ---------- IP FIXO DA CAMERA ----------
-// Este é o IP que você coloca no dashboard. Confirme com os organizadores
-// que ele não está em uso por outra equipe (e que fica fora da faixa do DHCP).
-// Precisa estar na mesma rede do BROKER_IP.
 IPAddress IP_FIXO(192, 168, 0, 150);
-IPAddress GATEWAY(192, 168, 0, 1);       // roteador (se estiver errado, a rede local ainda funciona)
+IPAddress GATEWAY(192, 168, 0, 1);
 IPAddress MASCARA(255, 255, 255, 0);
+
+// ---------- AJUSTES PARA SINAL FRACO (menos dados) ----------
+// Resolução: FRAMESIZE_QQVGA = 160x120 (mais leve)
+//            FRAMESIZE_HQVGA = 240x176
+//            FRAMESIZE_QVGA  = 320x240 (original)
+#define RESOLUCAO        FRAMESIZE_QQVGA
+// Qualidade JPEG: número MAIOR = imagem mais comprimida = pacote menor (10 a 63)
+#define QUALIDADE_JPEG   40
+// Intervalo mínimo entre quadros em ms (100 = ~10 quadros/s; 150 = ~6 quadros/s)
+#define INTERVALO_QUADRO_MS 33
 // ====================================================
 
 // ---------- Pinos da ESP32-CAM (modelo AI Thinker) ----------
@@ -58,8 +65,9 @@ httpd_handle_t httpStream = NULL;
 
 #define PART_BOUNDARY "123456789000000000000987654321"
 static const char* STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=" PART_BOUNDARY;
-static const char* STREAM_BOUNDARY     = "\r\n--" PART_BOUNDARY "\r\n";
-static const char* STREAM_PART         = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
+// Delimitador + cabeçalho da parte em UM único envio (menos pacotes TCP por quadro)
+static const char* STREAM_PART =
+  "\r\n--" PART_BOUNDARY "\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
 
 // ---------- Stream MJPEG: http://192.168.0.150:81/stream ----------
 static esp_err_t streamHandler(httpd_req_t* req) {
@@ -68,21 +76,26 @@ static esp_err_t streamHandler(httpd_req_t* req) {
   httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
   httpd_resp_set_hdr(req, "X-Equipe-ID", ID_EQUIPE.c_str());
 
-  char cabecalho[64];
+  char cabecalho[128];
   while (true) {
+    unsigned long inicio = millis();
+
     camera_fb_t* fb = esp_camera_fb_get();
     if (!fb) { res = ESP_FAIL; break; }
 
-    res = httpd_resp_send_chunk(req, STREAM_BOUNDARY, strlen(STREAM_BOUNDARY));
-    if (res == ESP_OK) {
-      size_t n = snprintf(cabecalho, sizeof(cabecalho), STREAM_PART, fb->len);
-      res = httpd_resp_send_chunk(req, cabecalho, n);
-    }
+    size_t n = snprintf(cabecalho, sizeof(cabecalho), STREAM_PART, (unsigned)fb->len);
+    res = httpd_resp_send_chunk(req, cabecalho, n);
     if (res == ESP_OK) {
       res = httpd_resp_send_chunk(req, (const char*)fb->buf, fb->len);
     }
     esp_camera_fb_return(fb);
     if (res != ESP_OK) break;   // quem estava vendo desconectou
+
+    // Limita a taxa de quadros para não congestionar o Wi-Fi fraco
+    unsigned long gasto = millis() - inicio;
+    if (gasto < INTERVALO_QUADRO_MS) {
+      vTaskDelay(pdMS_TO_TICKS(INTERVALO_QUADRO_MS - gasto));
+    }
   }
   return res;
 }
@@ -104,6 +117,8 @@ static esp_err_t paginaHandler(httpd_req_t* req) {
 
 void iniciarServidores() {
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
+  cfg.send_wait_timeout = 5;      // tolera mais tempo em sinal fraco
+  cfg.lru_purge_enable  = true;   // derruba conexões travadas em vez de recusar novas
 
   httpd_uri_t uriPagina = { "/", HTTP_GET, paginaHandler, NULL };
   cfg.server_port = 80;
@@ -139,21 +154,17 @@ bool tentarCamera(int modo) {
   c.xclk_freq_hz = 20000000;
   c.pixel_format = PIXFORMAT_JPEG;
   c.grab_mode    = CAMERA_GRAB_LATEST;  // sempre o quadro mais novo (menos atraso)
+  c.frame_size   = RESOLUCAO;
+  c.jpeg_quality = QUALIDADE_JPEG;
 
-  if (modo == 0) {                      // QVGA, 2 buffers na PSRAM
-    c.frame_size   = FRAMESIZE_QVGA;    // 320x240
-    c.jpeg_quality = 15;
+  if (modo == 0) {                      // 2 buffers na PSRAM
     c.fb_count     = 2;
     c.fb_location  = CAMERA_FB_IN_PSRAM;
-  } else if (modo == 1) {               // QVGA, 1 buffer na PSRAM
-    c.frame_size   = FRAMESIZE_QVGA;
-    c.jpeg_quality = 15;
+  } else if (modo == 1) {               // 1 buffer na PSRAM
     c.fb_count     = 1;
     c.fb_location  = CAMERA_FB_IN_PSRAM;
     c.grab_mode    = CAMERA_GRAB_WHEN_EMPTY;
-  } else {                              // QVGA na memória comum
-    c.frame_size   = FRAMESIZE_QVGA;    // 320x240
-    c.jpeg_quality = 15;
+  } else {                              // memória comum
     c.fb_count     = 1;
     c.fb_location  = CAMERA_FB_IN_DRAM;
     c.grab_mode    = CAMERA_GRAB_WHEN_EMPTY;
@@ -166,7 +177,7 @@ bool tentarCamera(int modo) {
     return false;
   }
 
-  // Corrige a orientação: inverte na vertical, sem espelhar
+  // Orientação mantida: inverte na vertical, sem espelhar
   sensor_t* s = esp_camera_sensor_get();
   s->set_vflip(s, 1);
   s->set_hmirror(s, 0);
@@ -177,10 +188,10 @@ bool iniciarCamera() {
   Serial.println(psramFound() ? "PSRAM encontrada" : "PSRAM NAO encontrada");
 
   if (psramFound()) {
-    if (tentarCamera(0)) { Serial.println("Camera: QVGA, 2 buffers (PSRAM)"); return true; }
-    if (tentarCamera(1)) { Serial.println("Camera: QVGA, 1 buffer (PSRAM)");  return true; }
+    if (tentarCamera(0)) { Serial.println("Camera: 2 buffers (PSRAM)"); return true; }
+    if (tentarCamera(1)) { Serial.println("Camera: 1 buffer (PSRAM)");  return true; }
   }
-  if (tentarCamera(2)) { Serial.println("Camera: QVGA reduzido (sem PSRAM)"); return true; }
+  if (tentarCamera(2)) { Serial.println("Camera: reduzido (sem PSRAM)"); return true; }
   return false;
 }
 
@@ -245,6 +256,7 @@ void setup() {
   WiFi.setSleep(false);                              // menos atraso no vídeo
   WiFi.config(IP_FIXO, GATEWAY, MASCARA, GATEWAY);   // IP fixo
   WiFi.begin(WIFI_SSID, WIFI_SENHA);
+  WiFi.setTxPower(WIFI_POWER_19_5dBm);               // potência máxima de transmissão (mais alcance)
 
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) {
