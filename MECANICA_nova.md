@@ -85,7 +85,6 @@ Os motores são os originais do carro e **ainda não têm especificação**. Pre
 | Velocidade sem carga | A medir |
 | Corrente sem carga | A medir |
 | Corrente com rotor bloqueado (stall) | A medir |
-| Relação de redução da caixa | A contar (dentes das engrenagens) |
 
 ### 4.2 Velocidade teórica e real
 
