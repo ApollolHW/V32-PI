@@ -96,7 +96,7 @@ Estabilizar as fiações e a comunicação
 
 O planejamento semanal da equipe está disponível em:
 
-[`PLANEJAMENTO`](https://drive.google.com/file/d/15BtMBWF7vAIDOCuJR9LVeYASLSW_6Q8U/view?usp=sharing](https://drive.google.com/file/d/15BtMBWF7vAIDOCuJR9LVeYASLSW_6Q8U/view?usp=sharing))
+[`PLANEJAMENTO`](https://drive.google.com/file/d/1Y0SxABScqrYjX4L84Ook43v5jk25iF-7/view?usp=sharing)
 
 [PROGRESSO.md](docs/PROGRESSO.md)
 
