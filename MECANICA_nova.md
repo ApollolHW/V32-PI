@@ -68,8 +68,8 @@ O carro é um modelo esportivo conversível, escala 1:18, com carroceria de plá
 | Altura | 11,5 cm |
 | Diâmetro da roda | A medir |
 | Largura do pneu | A medir |
-| Peso original (com bateria original) | A medir |
-| Peso final pronta para correr | A medir (meta: o mínimo possível) |
+| Peso original (com bateria original) | 500g |
+| Peso final pronta para correr | 420g |
 
 [Esboço mecânico](https://github.com/ApollolHW/V32-PI/issues/6#issue-6018812961) 
 
