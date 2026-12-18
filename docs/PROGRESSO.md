@@ -456,41 +456,12 @@ Foi mostrado o sistema de comunicação temporário, tração, direção e alime
 - Treino do piloto
 ## Concluído
 
-- ...
-
-## Não concluído
-
-- ...
-
-## Problemas ou impedimentos
-
-- ...
-
-## Decisões técnicas da semana
-
-- ...
-
-## Testes realizados
-
-| Teste | Resultado |
-|---|---|
-| ... | ... |
-
-## Próximas ações
-
-```markdown
-Copiar o bloco abaixo sempre que uma nova semana for iniciada.
-# Semana 11 — 11/12/2026 a 17/12/2026
-
-## Planejado
 - Aprimorar o carro para a corrida
 - Melhorar as respostas do carro ao Volante
 - Evitar o derrapamento do carro
 - Medir velocidade, autonomia, peso, e dimensões
 - identificar problemas
-## Concluído
-
-- ...
+- Treino do piloto
 
 ## Não concluído
 
@@ -498,7 +469,8 @@ Copiar o bloco abaixo sempre que uma nova semana for iniciada.
 
 ## Problemas ou impedimentos
 
-- ...
+- conexão com a espcam
+- Volante da organização apresenta desvio na direção
 
 ## Decisões técnicas da semana
 
@@ -507,7 +479,37 @@ Copiar o bloco abaixo sempre que uma nova semana for iniciada.
 ## Testes realizados
 
 | Teste | Resultado |
-|---|---|
-| ... | ... |
+| PILOTAGEM |SUCESSO PARCIAL|
+
+## Próximas ações
+
+# Semana 11 FINAL — 11/12/2026 a 18/12/2026
+
+## Planejado
+
+- Resolver sistema de vigilancia
+- Aprimorar a direção
+  
+## Concluído
+
+- Resolver sistema de vigilancia
+- Aprimorar a direção
+
+## Não concluído
+
+- ...
+
+## Problemas ou impedimentos
+
+- Volante da organização apresenta desvio na direção
+
+## Decisões técnicas da semana
+
+- Trocar a espcam por celular
+
+## Testes realizados
+
+| Teste | Resultado |
+| PILOTAGEM |SUCESSO PARCIAL|
 
 ## Próximas ações
