@@ -84,11 +84,9 @@ Celular embarcado --> transmissão de vídeo
 
 ### Em desenvolvimento
 
-Documentação e preparação para segunda avaliação
+Documentação e preparação para avaliação final
 
 ### Pendências principais
-
-Estabilizar as fiações e a comunicação
 
 ---
 
@@ -120,10 +118,11 @@ O planejamento semanal da equipe está disponível em:
 
 ### Comandos
 
-
+O carro recebe os comandos do volante e realiza os calculos para mandar os sinais para ponte h, modificando as variaveis (aceleração, freio, x, y etc.) de acordo com o comando 
 
 ### Telemetria
 
+A telemetria permite monitorizar e transmitir, em tempo real, os dados recolhidos pelo ESP32 para o volante da organização através do protocolo MQTT, visualizando pelo monitor serial. Estas informações possibilitam acompanhar o estado e o funcionamento do sistema, permitindo à organização visualizar os dados recebidos e identificar eventuais anomalias. Desta forma, a telemetria contribui para um melhor controlo, acompanhamento e gestão do sistema.
 
 ---
 
